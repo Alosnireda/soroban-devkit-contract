@@ -33,6 +33,10 @@ cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 ```
 
+### Snapshot files
+
+Soroban test snapshots live under each contract's `test_snapshots/tests/` directory. A filename such as `test_transfer.1.json` uses the test function name (`test_transfer`) followed by the snapshot number; use that name to find which test produced a changed snapshot.
+
 ---
 
 ## Coding Convention — Test-Driven Development (TDD)

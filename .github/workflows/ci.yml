@@ -30,6 +30,15 @@ jobs:
       - name: Build all contracts (WASM)
         run: cargo build --target wasm32v1-none --release
 
+      - name: Verify reproducible WASM builds
+        run: |
+          CARGO_TARGET_DIR=target/repro-first cargo build --workspace --target wasm32v1-none --release
+          CARGO_TARGET_DIR=target/repro-second cargo build --workspace --target wasm32v1-none --release
+          for wasm in target/repro-first/wasm32v1-none/release/*.wasm; do
+            test -f "$wasm"
+            cmp "$wasm" "target/repro-second/wasm32v1-none/release/$(basename "$wasm")"
+          done
+
       - name: Run all tests
         run: cargo test
 

@@ -18,6 +18,7 @@
 
 Every contract in this repo is:
 - Written in Rust using the Soroban SDK
+- Built with `#![no_std]` so it does not depend on Rust's standard library, which is unavailable in Soroban's WebAssembly contract environment; contracts use the Soroban SDK's runtime APIs instead
 - Fully tested with the Soroban test harness
 - Annotated with inline documentation explaining every design decision
 - Deployed to testnet with a known contract ID for use in examples

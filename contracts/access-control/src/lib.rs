@@ -258,6 +258,36 @@ mod tests {
     }
 
     #[test]
+    fn test_revoking_admin_role_removes_access_to_every_administered_role() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let contract_id = env.register(AccessControlContract, ());
+        let client = AccessControlContractClient::new(&env, &contract_id);
+
+        let super_admin = Address::generate(&env);
+        let delegate = Address::generate(&env);
+        let first_user = Address::generate(&env);
+        let second_user = Address::generate(&env);
+        let admin_role = Symbol::new(&env, "ops_admin");
+        let first_role = Symbol::new(&env, "first_ops");
+        let second_role = Symbol::new(&env, "second_ops");
+        client.initialize(&super_admin);
+        client.set_role_admin(&super_admin, &first_role, &admin_role);
+        client.set_role_admin(&super_admin, &second_role, &admin_role);
+        client.grant_role(&super_admin, &admin_role, &delegate);
+
+        client.grant_role(&delegate, &first_role, &first_user);
+        client.grant_role(&delegate, &second_role, &second_user);
+        assert!(client.has_role(&first_role, &first_user));
+        assert!(client.has_role(&second_role, &second_user));
+
+        client.revoke_role(&super_admin, &admin_role, &delegate);
+        assert!(!client.has_role(&admin_role, &delegate));
+        assert!(client.try_grant_role(&delegate, &first_role, &Address::generate(&env)).is_err());
+        assert!(client.try_grant_role(&delegate, &second_role, &Address::generate(&env)).is_err());
+    }
+
+    #[test]
     fn test_delegated_admin_can_grant_role() {
         let env = Env::default();
         env.mock_all_auths();
