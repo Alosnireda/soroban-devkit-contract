@@ -529,6 +529,29 @@ mod tests {
         env.ledger().set_timestamp(1_000);
         assert_eq!(s.client.vested_amount(&id), 1_000_000);
     }
+    #[test]
+        fn test_cliff_boundary_releases_accrued_vesting() {
+            let env = Env::default();
+            let s = setup(&env);
+            let id = s.client.create_vesting(
+                &s.depositor,
+                &s.beneficiary,
+                &s.token_id,
+                &1_000_000,
+                &0,
+                &250,
+                &1_000,
+            );
+        
+            env.ledger().set_timestamp(249);
+            assert_eq!(s.client.vested_amount(&id), 0);
+        
+            env.ledger().set_timestamp(250);
+            assert_eq!(s.client.vested_amount(&id), 250_000);
+            assert_eq!(s.client.claim(&s.beneficiary, &id), 250_000);
+            assert_eq!(s.token_client.balance(&s.beneficiary), 250_000);
+            assert_eq!(s.token_client.balance(&s.contract_id), 750_000);
+        }
 
     proptest! {
         #[test]
