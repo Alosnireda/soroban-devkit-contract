@@ -421,4 +421,25 @@ mod tests {
         client.approve(&signers.get(1).unwrap(), &proposal_id);
         assert_eq!(client.approval_count(&proposal_id), 2);
     }
+
+    #[test]
+    fn test_repeated_approval_from_same_signer_is_a_safe_noop() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let (signers, contract_id) = setup(&env, 3, 2);
+        let client = MultisigContractClient::new(&env, &contract_id);
+
+        let token = Address::generate(&env);
+        let recipient = Address::generate(&env);
+        let proposal_id = client.propose(&signers.get(0).unwrap(), &recipient, &1_000, &token);
+        let signer = signers.get(0).unwrap();
+
+        client.approve(&signer, &proposal_id);
+        assert_eq!(client.approval_count(&proposal_id), 1);
+
+        // Approval storage is keyed by (proposal, signer), so a repeated
+        // approval overwrites the same true value and cannot meet threshold.
+        client.approve(&signer, &proposal_id);
+        assert_eq!(client.approval_count(&proposal_id), 1);
+    }
 }
