@@ -5,36 +5,77 @@
 //!
 //! `Events::publish` is deprecated in favor of the `#[contractevent]` macro;
 //! migrating would change the emitted topic/data shape, so it's deferred.
+
 #![allow(deprecated)]
 
 use soroban_sdk::{Address, Env, Symbol};
 
-/// Emit a transfer event: topics = (transfer, from, to), data = amount
+/// Internal helper for publishing contract events.
+#[inline]
+fn publish_event<T>(env: &Env, topics: T, data: impl soroban_sdk::IntoVal<Env, soroban_sdk::Val>)
+where
+    T: soroban_sdk::IntoVal<Env, soroban_sdk::Val>,
+{
+    env.events().publish(topics, data);
+}
+
+/// Emit a transfer event.
+/// Topics: (transfer, from, to)
+/// Data: amount
 pub fn emit_transfer(env: &Env, from: &Address, to: &Address, amount: i128) {
-    let topics = (Symbol::new(env, "transfer"), from.clone(), to.clone());
-    env.events().publish(topics, amount);
+    publish_event(
+        env,
+        (Symbol::new(env, "transfer"), from.clone(), to.clone()),
+        amount,
+    );
 }
 
-/// Emit a mint event: topics = (mint, to), data = amount
+/// Emit a mint event.
+/// Topics: (mint, to)
+/// Data: amount
 pub fn emit_mint(env: &Env, to: &Address, amount: i128) {
-    let topics = (Symbol::new(env, "mint"), to.clone());
-    env.events().publish(topics, amount);
+    publish_event(
+        env,
+        (Symbol::new(env, "mint"), to.clone()),
+        amount,
+    );
 }
 
-/// Emit an approve event: topics = (approve, from, spender), data = (amount, expiry)
-pub fn emit_approve(env: &Env, from: &Address, spender: &Address, amount: i128, expiry: u32) {
-    let topics = (Symbol::new(env, "approve"), from.clone(), spender.clone());
-    env.events().publish(topics, (amount, expiry));
+/// Emit an approval event.
+/// Topics: (approve, from, spender)
+/// Data: (amount, expiry)
+pub fn emit_approve(
+    env: &Env,
+    from: &Address,
+    spender: &Address,
+    amount: i128,
+    expiry: u32,
+) {
+    publish_event(
+        env,
+        (Symbol::new(env, "approve"), from.clone(), spender.clone()),
+        (amount, expiry),
+    );
 }
 
-/// Emit a burn event: topics = (burn, from), data = amount
+/// Emit a burn event.
+/// Topics: (burn, from)
+/// Data: amount
 pub fn emit_burn(env: &Env, from: &Address, amount: i128) {
-    let topics = (Symbol::new(env, "burn"), from.clone());
-    env.events().publish(topics, amount);
+    publish_event(
+        env,
+        (Symbol::new(env, "burn"), from.clone()),
+        amount,
+    );
 }
 
-/// Emit a clawback event: topics = (clawback, from), data = amount
+/// Emit a clawback event.
+/// Topics: (clawback, from)
+/// Data: amount
 pub fn emit_clawback(env: &Env, from: &Address, amount: i128) {
-    let topics = (Symbol::new(env, "clawback"), from.clone());
-    env.events().publish(topics, amount);
+    publish_event(
+        env,
+        (Symbol::new(env, "clawback"), from.clone()),
+        amount,
+    );
 }
