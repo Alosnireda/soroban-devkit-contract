@@ -20,6 +20,7 @@ soroban-sdk = { version = "27.0.5" }
 
 [profile.release]
 opt-level = "z"
+# Prevent release builds from silently wrapping arithmetic in financial calculations.
 overflow-checks = true
 debug = 0
 strip = "symbols"
