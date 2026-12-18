@@ -261,6 +261,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions and how to pick up
 See [CHANGELOG.md](CHANGELOG.md) for what's actually shipped so far, and [ADDRESSES.md](ADDRESSES.md) for deployment history.
 
 ---
+## FAQ
+
+### Why use `panic_with_error!` with typed errors instead of `panic!` strings?
+
+Soroban clients can identify a typed contract error by its numeric error code and map it to a documented error, making it more predictable to handle than a Wasm panic. A raw `panic!` string is not a reliable on-chain result for clients: they typically see a generic VM/Wasm failure rather than a stable contract error code. Local diagnostics may show more detail, but callers should not depend on the panic text.
+
+Typed errors can also avoid the extra Wasm data and runtime work involved in carrying or formatting a message, which matters in a metered environment. This is not a guarantee that every typed error costs less gas: the difference depends on the code path, and failing calls still consume resources. Prefer typed errors for stable, machine-readable failure handling; use panic strings mainly for debugging.
+
 
 ## License
 
