@@ -36,5 +36,12 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      - name: Reject wildcard contract dependencies
+        run: |
+          if grep -nE '=[[:space:]]*"\*"' contracts/*/Cargo.toml; then
+            echo "Wildcard dependency versions are not allowed in contract crates" >&2
+            exit 1
+          fi
+
       - name: Clippy lint
         run: cargo clippy --all-targets -- -D warnings
