@@ -1,8 +1,5 @@
-//! Role-based access control contract.
-//!
-//! Roles are open-ended Symbol values. Each role has a designated admin role
-//! that controls who can grant or revoke it.
-//! Emits RoleGranted and RoleRevoked events on every change.
+//! Role-based access control contract that lets a super admin define arbitrary roles,
+//! delegate each role's administration to another role, and grant or revoke memberships.
 
 #![no_std]
 
