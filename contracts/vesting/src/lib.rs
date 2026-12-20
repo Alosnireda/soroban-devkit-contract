@@ -1,20 +1,7 @@
-//! Linear token vesting with a cliff.
-//!
-//! A depositor locks tokens for a beneficiary, vesting linearly from
-//! `start_time` over `vesting_duration` seconds. Nothing is claimable until
-//! `cliff_duration` has passed, even though vesting has been accruing the
-//! whole time — once the cliff passes, whatever has accrued becomes
-//! claimable at once. The depositor may revoke at any time before full
-//! vesting: the beneficiary is paid whatever has vested so far, and the
-//! unvested remainder is refunded to the depositor.
-//!
-//! # Architecture
-//! - `lib.rs`          — public contract interface only
-//! - `storage.rs`       — all ledger reads and writes
-//! - `events.rs`        — all event emission
-//! - `errors.rs`        — error enum
-//! - `types.rs`         — shared data types
-//! - `token_client.rs`  — minimal cross-contract client for token transfers
+//! Linear token vesting with a cliff: a depositor locks tokens for a
+//! beneficiary that vest linearly over time, with nothing claimable until a
+//! configurable cliff has passed. The depositor can revoke early, paying out
+//! whatever has vested and refunding the remainder.
 
 #![no_std]
 
