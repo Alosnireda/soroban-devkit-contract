@@ -301,4 +301,57 @@ mod tests {
         let (admin, client) = setup(&env);
         client.initialize(&admin);
     }
+
+    /// Realistic usage sequence: a consumer initializes the contract, the
+    /// admin publishes an initial price, the consumer reads it and checks
+    /// freshness, the admin later updates the price, and the consumer
+    /// confirms the new value and that an old read would be stale.
+    #[test]
+    fn test_realistic_price_feed_sequence() {
+        let env = Env::default();
+        env.mock_all_auths();
+
+        // 1. Deploy and initialize.
+        let contract_id = env.register(OracleContract, ());
+        let client = OracleContractClient::new(&env, &contract_id);
+        let admin = Address::generate(&env);
+        client.initialize(&admin);
+        assert_eq!(client.admin(), admin);
+
+        let btc = Symbol::new(&env, "BTC");
+        let max_age: u64 = 300; // 5-minute freshness window
+
+        // 2. Admin publishes the first price at t=1_000.
+        env.ledger().set_timestamp(1_000);
+        client.set_price(&btc, &50_000);
+
+        // 3. Consumer reads the price immediately — value and timestamp match.
+        let data = client.get_price(&btc);
+        assert_eq!(data.price, 50_000);
+        assert_eq!(data.timestamp, 1_000);
+
+        // 4. Price is fresh at t=1_200 (200 s elapsed, within max_age=300).
+        env.ledger().set_timestamp(1_200);
+        assert!(!client.is_stale(&btc, &max_age));
+
+        // 5. Admin updates the price at t=1_500.
+        env.ledger().set_timestamp(1_500);
+        client.set_price(&btc, &51_000);
+
+        // 6. Consumer reads again — sees the new price with the new timestamp.
+        let updated = client.get_price(&btc);
+        assert_eq!(updated.price, 51_000);
+        assert_eq!(updated.timestamp, 1_500);
+
+        // 7. Price is still fresh immediately after the update.
+        assert!(!client.is_stale(&btc, &max_age));
+
+        // 8. After max_age seconds have passed without another update, the
+        //    price is stale and the consumer must wait for a new publish.
+        env.ledger().set_timestamp(1_500 + max_age + 1);
+        assert!(client.is_stale(&btc, &max_age));
+
+        // 9. Admin is unchanged throughout — no privilege escalation.
+        assert_eq!(client.admin(), admin);
+    }
 }
