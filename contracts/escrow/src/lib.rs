@@ -1,18 +1,5 @@
-//! Time-locked escrow contract with dispute resolution.
-//!
-//! A depositor locks funds for a recipient, naming an arbiter to resolve
-//! disputes. The depositor can release early at any time; once
-//! `release_time` has passed, anyone can trigger the release. Either party
-//! can raise a dispute before release, after which only the arbiter can
-//! release or refund.
-//!
-//! # Architecture
-//! - `lib.rs`          — public contract interface only
-//! - `storage.rs`       — all ledger reads and writes
-//! - `events.rs`        — all event emission
-//! - `errors.rs`        — error enum
-//! - `types.rs`         — shared data types
-//! - `token_client.rs`  — minimal cross-contract client for token transfers
+//! Time-locked escrow contract where a depositor locks funds for a recipient,
+//! with an independent arbiter who can resolve disputes before the timelock expires.
 
 #![no_std]
 
